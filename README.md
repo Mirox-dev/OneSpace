@@ -102,13 +102,34 @@ classDiagram
     DataStorage ..> AppData
 ```
 
+## Сборка и запуск
+
+Нужны компилятор с поддержкой C++17, CMake 3.16 или новее и Qt 5.15
+с компонентами Widgets и Test.
+
+На macOS установите инструменты командной строки Xcode, CMake и Qt 5.
+Если Qt установлен через Homebrew, из корня проекта выполните:
+
+```sh
+cmake -S . -B build -DCMAKE_PREFIX_PATH="$(brew --prefix qt@5)"
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+open build/OneSpace.app
+```
+
+На Debian или Ubuntu установите `build-essential`, `cmake` и `qtbase5-dev`.
+Затем выполните:
+
+```sh
+cmake -S . -B build
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+./build/OneSpace
+```
+
 ## Как взаимодействуют классы
 
 - `MainWindow` создаёт страницы и переключает их через `QStackedWidget`. Страницы календаря, привычек и финансов обращаются к менеджерам через `ApplicationController`.
 - Менеджеры наследуются от `QObject`, меняют коллекции через ссылку на `AppData` и отправляют сигналы об изменениях. Страницы подписываются на эти сигналы и обновляют интерфейс.
 - `PlannerCalendarWidget` рисует отметки событий, сроков задач и выполненных привычек. `HabitGridWidget` рисует последние 30 дней и сообщает о нажатии сигналом `dateClicked`. Отметку меняет `HabitManager` по запросу `HabitsPage`.
 - `MainWindow` передаёт текст в `CommandParser`. Конструктор парсера получает менеджеры задач и финансов. Финансовые суммы хранятся в копейках в поле `Transaction::amountMinor`.
-
-## Границы схемы
-
-`ApplicationController`, `AppData`, `Task`, `TaskManager`, `CommandParser`, `DataStorage`, `DashboardPage`, `TasksPage` и `ProductivityChartWidget` перечислены в `CMakeLists.txt`, а их файлы отсутствуют в текущем дереве. Связи показаны там, где на них указывают доступные исходники и тесты.
