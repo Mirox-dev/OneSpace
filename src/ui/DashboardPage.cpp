@@ -174,8 +174,13 @@ void DashboardPage::refresh()
     const auto &habits = controller_.habitManager().habits();
     const int completedHabits = static_cast<int>(std::count_if(
         habits.begin(), habits.end(), [today](const Habit &habit) {
-            return std::find(habit.completedDates.begin(), habit.completedDates.end(), today)
+            return habit.createdAt <= today
+                   && std::find(habit.completedDates.begin(), habit.completedDates.end(), today)
                    != habit.completedDates.end();
+        }));
+    const int startedHabits = static_cast<int>(std::count_if(
+        habits.begin(), habits.end(), [today](const Habit &habit) {
+            return habit.createdAt <= today;
         }));
 
     const int overdue = static_cast<int>(std::count_if(
@@ -186,7 +191,7 @@ void DashboardPage::refresh()
     taskValueLabel_->setText(overdue == 0 ? QString::number(activeToday)
                                          : QStringLiteral("%1 · %2 проср.").arg(activeToday).arg(overdue));
     eventValueLabel_->setText(QString::number(upcomingEvents));
-    habitValueLabel_->setText(QStringLiteral("%1 / %2").arg(completedHabits).arg(habits.size()));
+    habitValueLabel_->setText(QStringLiteral("%1 / %2").arg(completedHabits).arg(startedHabits));
     balanceValueLabel_->setText(formatMoney(controller_.financeManager().balanceMinor()));
 
     QVector<double> productivityPoints;
@@ -237,6 +242,7 @@ void DashboardPage::refresh()
                    task.deadline.toString(QStringLiteral("dd.MM.yyyy")), QColor("#38a6ff"));
     }
     for (const Habit &habit : habits) {
+        if (habit.createdAt > today) continue;
         const bool completed = std::find(habit.completedDates.begin(), habit.completedDates.end(), today)
                                != habit.completedDates.end();
         addRow(todayTree_, QStringLiteral("Привычка"), habit.title,

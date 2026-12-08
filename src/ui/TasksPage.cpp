@@ -21,6 +21,9 @@
 #include <QTreeWidgetItem>
 #include <QVBoxLayout>
 
+#include <algorithm>
+#include <vector>
+
 namespace {
 QString priorityText(TaskPriority priority)
 {
@@ -184,13 +187,21 @@ void TasksPage::refresh()
     const QString searchText = searchInput_->text().trimmed();
     taskTree_->clear();
 
+    std::vector<const Task *> visibleTasks;
     for (const Task &task : controller_.taskManager().tasks()) {
         const bool matchesTitle = task.title.contains(searchText, Qt::CaseInsensitive);
         const bool matchesDescription = task.description.contains(searchText, Qt::CaseInsensitive);
-        if (!matchesTitle && !matchesDescription) {
-            continue;
-        }
+        if (matchesTitle || matchesDescription) visibleTasks.push_back(&task);
+    }
+    std::stable_sort(visibleTasks.begin(), visibleTasks.end(), [](const Task *left, const Task *right) {
+        if (left->status != right->status) return left->status == TaskStatus::Active;
+        if (left->deadline.isValid() != right->deadline.isValid()) return left->deadline.isValid();
+        if (left->deadline != right->deadline) return left->deadline < right->deadline;
+        return left->priority > right->priority;
+    });
 
+    for (const Task *visibleTask : visibleTasks) {
+        const Task &task = *visibleTask;
         const QString deadlineText = task.deadline.isValid()
                                          ? task.deadline.toString(QStringLiteral("dd.MM.yyyy"))
                                          : QStringLiteral("Без срока");
