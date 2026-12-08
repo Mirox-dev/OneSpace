@@ -11,9 +11,13 @@ ApplicationController::ApplicationController(QObject *parent)
       financeManager_(data_, this)
 {
     const QString dataDirectory = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-    QDir().mkpath(dataDirectory);
+    if (dataDirectory.isEmpty() || !QDir().mkpath(dataDirectory)) {
+        startupError_ = QStringLiteral("Не удалось создать папку для данных.");
+        canSave_ = false;
+        return;
+    }
     dataFilePath_ = dataDirectory + QStringLiteral("/onespace.json");
-    storage_.load(dataFilePath_, data_, startupError_);
+    canSave_ = storage_.load(dataFilePath_, data_, startupError_);
 
     connect(&taskManager_, &TaskManager::tasksChanged, this, &ApplicationController::saveData);
     connect(&eventManager_, &EventManager::eventsChanged, this, &ApplicationController::saveData);
@@ -53,6 +57,11 @@ QString ApplicationController::dataFilePath() const
 
 void ApplicationController::saveData()
 {
+    if (!canSave_) {
+        emit storageError(QStringLiteral("Сохранение отключено: файл данных не удалось загрузить. "
+                                         "Исправьте файл и перезапустите приложение."));
+        return;
+    }
     QString errorText;
     if (!storage_.save(dataFilePath_, data_, errorText)) {
         emit storageError(errorText);

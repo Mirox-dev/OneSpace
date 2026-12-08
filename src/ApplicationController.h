@@ -35,6 +35,7 @@ private:
     DataStorage storage_;
     QString dataFilePath_;
     QString startupError_;
+    bool canSave_ = true;
     TaskManager taskManager_;
     EventManager eventManager_;
     HabitManager habitManager_;

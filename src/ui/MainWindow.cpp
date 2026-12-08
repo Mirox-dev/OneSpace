@@ -146,7 +146,6 @@ void MainWindow::createInterface()
     commandResultLabel_->setObjectName("mutedText");
     commandResultLabel_->hide();
     connect(commandInput_, &QLineEdit::returnPressed, this, &MainWindow::executeCommand);
-
     contentLayout->addLayout(headerLayout);
     contentLayout->addWidget(pageStack_, 1);
     contentLayout->addWidget(commandInput_);
@@ -159,10 +158,8 @@ void MainWindow::createInterface()
 
 void MainWindow::executeCommand()
 {
-    const QString command = commandInput_->text();
-    if (command.trimmed().isEmpty()) {
-        return;
-    }
+    const QString command = commandInput_->text().trimmed();
+    if (command.isEmpty()) return;
     commandResultLabel_->setText(commandParser_.execute(command));
     commandResultLabel_->show();
     commandInput_->clear();

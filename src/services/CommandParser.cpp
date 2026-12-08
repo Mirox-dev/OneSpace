@@ -54,12 +54,21 @@ bool CommandParser::parseAmount(const QString &text, qint64 &amountMinor) const
     if (!match.hasMatch()) {
         return false;
     }
-    const qint64 rubles = match.captured(1).toLongLong();
+    bool numberIsValid = false;
+    const qint64 rubles = match.captured(1).toLongLong(&numberIsValid);
+    if (!numberIsValid) {
+        return false;
+    }
     QString kopecksText = match.captured(2);
     if (kopecksText.size() == 1) {
         kopecksText += '0';
     }
     const qint64 kopecks = kopecksText.isEmpty() ? 0 : kopecksText.toLongLong();
+    // Use the same exact-integer limit as the JSON loader.
+    constexpr qint64 maxJsonAmount = 9007199254740991LL;
+    if (rubles > (maxJsonAmount - kopecks) / 100) {
+        return false;
+    }
     amountMinor = rubles * 100 + kopecks;
     return amountMinor > 0;
 }
