@@ -8,6 +8,7 @@ class QLabel;
 class QLineEdit;
 class QPushButton;
 class QTreeWidget;
+struct Task;
 
 // Экран создания, поиска и просмотра задач.
 class TasksPage : public QWidget
@@ -20,6 +21,7 @@ public:
 public slots:
     void addTask();
     void addTaskForDate(const QDate &date);
+    void addSuggestedTask(const Task &suggestion);
 
 private slots:
     void refresh();

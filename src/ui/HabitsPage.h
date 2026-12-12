@@ -3,6 +3,7 @@
 #include <QDate>
 #include <QWidget>
 
+struct Habit;
 class ApplicationController;
 class HabitGridWidget;
 class QLabel;
@@ -15,6 +16,7 @@ class HabitsPage : public QWidget
     Q_OBJECT
 
 public:
+    void suggest(Habit value);
     explicit HabitsPage(ApplicationController &controller, QWidget *parent = nullptr);
 
 private slots:

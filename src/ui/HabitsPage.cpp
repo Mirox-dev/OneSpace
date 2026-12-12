@@ -1,3 +1,4 @@
+#include <QDateEdit>
 #include "HabitsPage.h"
 
 #include "ApplicationController.h"
@@ -25,6 +26,10 @@ bool showHabitDialog(Habit &habit, const QString &title, QWidget *parent)
     dialog.setMinimumWidth(400);
     auto *layout = new QVBoxLayout(&dialog);
     auto *form = new QFormLayout;
+    auto *start = new QDateEdit(habit.createdAt.isValid() ? habit.createdAt : QDate::currentDate(), &dialog);
+    start->setCalendarPopup(true);
+    if (!habit.id) form->addRow(QStringLiteral("Начало:"), start);
+    else start->hide();
     auto *titleInput = new QLineEdit(habit.title, &dialog);
     auto *descriptionInput = new QTextEdit(&dialog);
     descriptionInput->setPlainText(habit.description);
@@ -44,6 +49,7 @@ bool showHabitDialog(Habit &habit, const QString &title, QWidget *parent)
                                  QStringLiteral("Введите название привычки."));
             continue;
         }
+        if (!habit.id) habit.createdAt = start->date();
         habit.title = titleInput->text().trimmed();
         habit.description = descriptionInput->toPlainText().trimmed();
         return true;
@@ -121,7 +127,11 @@ void HabitsPage::refresh()
 
 void HabitsPage::addHabit()
 {
-    Habit habit;
+    suggest(Habit{});
+}
+
+void HabitsPage::suggest(Habit habit)
+{
     if (showHabitDialog(habit, QStringLiteral("Новая привычка"), this))
         controller_.habitManager().addHabit(habit);
 }

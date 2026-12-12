@@ -8,6 +8,7 @@ class QLabel;
 class PlannerCalendarWidget;
 class QPushButton;
 class QTreeWidget;
+struct Event;
 
 // Экран календаря и событий.
 class CalendarPage : public QWidget
@@ -19,6 +20,7 @@ public:
 
 public slots:
     void addEvent();
+    void addSuggestedEvent(const Event &suggested);
 
 signals:
     void addTaskRequested(const QDate &date);

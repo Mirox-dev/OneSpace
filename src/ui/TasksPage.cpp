@@ -247,6 +247,14 @@ void TasksPage::addTaskForDate(const QDate &date)
     }
 }
 
+void TasksPage::addSuggestedTask(const Task &suggestion)
+{
+    Task task = suggestion;
+    if (showTaskDialog(task, QStringLiteral("Проверьте задачу от помощника"), this)) {
+        controller_.taskManager().addTask(task);
+    }
+}
+
 void TasksPage::editSelectedTask()
 {
     const int taskId = selectedTaskId();

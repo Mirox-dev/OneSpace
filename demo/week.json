@@ -1,0 +1,427 @@
+{
+  "version": 1,
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Сдать лабораторную по C++",
+      "description": "",
+      "createdAt": "2026-12-02T08:30:00",
+      "completedAt": "2026-12-02",
+      "deadline": "2026-12-02",
+      "priority": 2,
+      "status": 1
+    },
+    {
+      "id": 2,
+      "title": "Забрать заказ",
+      "description": "",
+      "createdAt": "2026-12-02T08:30:00",
+      "completedAt": "2026-12-03",
+      "deadline": "2026-12-03",
+      "priority": 0,
+      "status": 1
+    },
+    {
+      "id": 3,
+      "title": "Подготовить схему классов",
+      "description": "",
+      "createdAt": "2026-12-02T08:30:00",
+      "completedAt": "2026-12-04",
+      "deadline": "2026-12-04",
+      "priority": 2,
+      "status": 1
+    },
+    {
+      "id": 4,
+      "title": "Купить продукты",
+      "description": "",
+      "createdAt": "2026-12-02T08:30:00",
+      "completedAt": "2026-12-04",
+      "deadline": "2026-12-04",
+      "priority": 1,
+      "status": 1
+    },
+    {
+      "id": 5,
+      "title": "Разобрать конспекты",
+      "description": "",
+      "createdAt": "2026-12-02T08:30:00",
+      "completedAt": "",
+      "deadline": "2026-12-05",
+      "priority": 1,
+      "status": 0
+    },
+    {
+      "id": 6,
+      "title": "Оплатить интернет",
+      "description": "",
+      "createdAt": "2026-12-02T08:30:00",
+      "completedAt": "2026-12-06",
+      "deadline": "2026-12-06",
+      "priority": 2,
+      "status": 1
+    },
+    {
+      "id": 7,
+      "title": "Записаться к стоматологу",
+      "description": "",
+      "createdAt": "2026-12-03T08:30:00",
+      "completedAt": "",
+      "deadline": "2026-12-07",
+      "priority": 1,
+      "status": 0
+    },
+    {
+      "id": 8,
+      "title": "Проверить календарь OneSpace",
+      "description": "",
+      "createdAt": "2026-12-03T08:30:00",
+      "completedAt": "2026-12-07",
+      "deadline": "2026-12-07",
+      "priority": 2,
+      "status": 1
+    },
+    {
+      "id": 9,
+      "title": "Отправить отчёт команде",
+      "description": "",
+      "createdAt": "2026-12-04T08:30:00",
+      "completedAt": "2026-12-08",
+      "deadline": "2026-12-08",
+      "priority": 1,
+      "status": 1
+    },
+    {
+      "id": 10,
+      "title": "Подготовить демо к защите",
+      "description": "Показать календарь, график и помощника",
+      "createdAt": "2026-12-04T08:30:00",
+      "completedAt": "",
+      "deadline": "2026-12-08",
+      "priority": 2,
+      "status": 0
+    },
+    {
+      "id": 11,
+      "title": "Купить кофе",
+      "description": "",
+      "createdAt": "2026-12-04T08:30:00",
+      "completedAt": "",
+      "deadline": "2026-12-08",
+      "priority": 0,
+      "status": 0
+    },
+    {
+      "id": 12,
+      "title": "Повторить сигналы и слоты",
+      "description": "",
+      "createdAt": "2026-12-05T08:30:00",
+      "completedAt": "",
+      "deadline": "2026-12-09",
+      "priority": 2,
+      "status": 0
+    },
+    {
+      "id": 13,
+      "title": "Сдать книги в библиотеку",
+      "description": "",
+      "createdAt": "2026-12-06T08:30:00",
+      "completedAt": "",
+      "deadline": "2026-12-10",
+      "priority": 1,
+      "status": 0
+    },
+    {
+      "id": 14,
+      "title": "Выбрать подарок",
+      "description": "",
+      "createdAt": "2026-12-08T08:30:00",
+      "completedAt": "",
+      "deadline": "2026-12-12",
+      "priority": 0,
+      "status": 0
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "title": "Лекция по алгоритмам",
+      "date": "2026-12-02",
+      "time": "10:00:00",
+      "description": "Аудитория 305"
+    },
+    {
+      "id": 2,
+      "title": "Бассейн",
+      "date": "2026-12-03",
+      "time": "18:30:00",
+      "description": ""
+    },
+    {
+      "id": 3,
+      "title": "Встреча с командой",
+      "date": "2026-12-04",
+      "time": "14:00:00",
+      "description": ""
+    },
+    {
+      "id": 4,
+      "title": "Кино с друзьями",
+      "date": "2026-12-05",
+      "time": "16:00:00",
+      "description": ""
+    },
+    {
+      "id": 5,
+      "title": "Завтрак с семьёй",
+      "date": "2026-12-06",
+      "time": "11:00:00",
+      "description": ""
+    },
+    {
+      "id": 6,
+      "title": "Практика по Qt",
+      "date": "2026-12-07",
+      "time": "09:30:00",
+      "description": "Аудитория 305"
+    },
+    {
+      "id": 7,
+      "title": "Семинар по математике",
+      "date": "2026-12-08",
+      "time": "10:00:00",
+      "description": "Аудитория 305"
+    },
+    {
+      "id": 8,
+      "title": "Созвон с Егором",
+      "date": "2026-12-08",
+      "time": "15:30:00",
+      "description": ""
+    },
+    {
+      "id": 9,
+      "title": "Тренировка",
+      "date": "2026-12-08",
+      "time": "19:00:00",
+      "description": ""
+    },
+    {
+      "id": 10,
+      "title": "Консультация по проекту",
+      "date": "2026-12-09",
+      "time": "12:30:00",
+      "description": ""
+    },
+    {
+      "id": 11,
+      "title": "Репетиция защиты",
+      "date": "2026-12-10",
+      "time": "18:00:00",
+      "description": ""
+    },
+    {
+      "id": 12,
+      "title": "Защита OneSpace",
+      "date": "2026-12-11",
+      "time": "10:30:00",
+      "description": "Аудитория 305"
+    }
+  ],
+  "habits": [
+    {
+      "id": 1,
+      "title": "Стакан воды утром",
+      "description": "",
+      "createdAt": "2026-12-02",
+      "completedDates": [
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-05",
+        "2026-12-06",
+        "2026-12-07",
+        "2026-12-08"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Чтение 20 минут",
+      "description": "",
+      "createdAt": "2026-12-02",
+      "completedDates": [
+        "2026-12-02",
+        "2026-12-04",
+        "2026-12-05",
+        "2026-12-06"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Зарядка",
+      "description": "",
+      "createdAt": "2026-12-02",
+      "completedDates": [
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-06",
+        "2026-12-07",
+        "2026-12-08"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Английский язык",
+      "description": "",
+      "createdAt": "2026-12-02",
+      "completedDates": [
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-07"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Прогулка 30 минут",
+      "description": "",
+      "createdAt": "2026-12-02",
+      "completedDates": [
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-05",
+        "2026-12-07"
+      ]
+    }
+  ],
+  "transactions": [
+    {
+      "id": 1,
+      "type": 0,
+      "amountMinor": 850000,
+      "date": "2026-12-02",
+      "category": "Стипендия",
+      "comment": "За декабрь"
+    },
+    {
+      "id": 2,
+      "type": 1,
+      "amountMinor": 65000,
+      "date": "2026-12-02",
+      "category": "Транспорт",
+      "comment": "Проездной"
+    },
+    {
+      "id": 3,
+      "type": 1,
+      "amountMinor": 28000,
+      "date": "2026-12-02",
+      "category": "Еда",
+      "comment": "Обед"
+    },
+    {
+      "id": 4,
+      "type": 1,
+      "amountMinor": 19000,
+      "date": "2026-12-03",
+      "category": "Кофе",
+      "comment": "Капучино"
+    },
+    {
+      "id": 5,
+      "type": 1,
+      "amountMinor": 45000,
+      "date": "2026-12-03",
+      "category": "Спорт",
+      "comment": "Бассейн"
+    },
+    {
+      "id": 6,
+      "type": 1,
+      "amountMinor": 138050,
+      "date": "2026-12-04",
+      "category": "Продукты",
+      "comment": "На выходные"
+    },
+    {
+      "id": 7,
+      "type": 1,
+      "amountMinor": 31000,
+      "date": "2026-12-04",
+      "category": "Еда",
+      "comment": "Столовая"
+    },
+    {
+      "id": 8,
+      "type": 1,
+      "amountMinor": 55000,
+      "date": "2026-12-05",
+      "category": "Досуг",
+      "comment": "Кино"
+    },
+    {
+      "id": 9,
+      "type": 1,
+      "amountMinor": 22000,
+      "date": "2026-12-05",
+      "category": "Еда",
+      "comment": "Попкорн"
+    },
+    {
+      "id": 10,
+      "type": 1,
+      "amountMinor": 60000,
+      "date": "2026-12-06",
+      "category": "Связь",
+      "comment": "Интернет"
+    },
+    {
+      "id": 11,
+      "type": 0,
+      "amountMinor": 320000,
+      "date": "2026-12-07",
+      "category": "Подработка",
+      "comment": "Дизайн макета"
+    },
+    {
+      "id": 12,
+      "type": 1,
+      "amountMinor": 35000,
+      "date": "2026-12-07",
+      "category": "Еда",
+      "comment": "Обед"
+    },
+    {
+      "id": 13,
+      "type": 1,
+      "amountMinor": 15000,
+      "date": "2026-12-07",
+      "category": "Учёба",
+      "comment": "Печать"
+    },
+    {
+      "id": 14,
+      "type": 1,
+      "amountMinor": 21000,
+      "date": "2026-12-08",
+      "category": "Кофе",
+      "comment": "Латте"
+    },
+    {
+      "id": 15,
+      "type": 1,
+      "amountMinor": 39000,
+      "date": "2026-12-08",
+      "category": "Еда",
+      "comment": "Бизнес-ланч"
+    },
+    {
+      "id": 16,
+      "type": 1,
+      "amountMinor": 75000,
+      "date": "2026-12-08",
+      "category": "Спорт",
+      "comment": "Зал"
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 
 #include <QWidget>
 
+struct Transaction;
 class ApplicationController;
 class QLabel;
 class QPushButton;
@@ -13,6 +14,7 @@ class FinancePage : public QWidget
     Q_OBJECT
 
 public:
+    void suggest(Transaction value);
     explicit FinancePage(ApplicationController &controller, QWidget *parent = nullptr);
 
 public slots:

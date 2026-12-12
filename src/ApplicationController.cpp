@@ -1,6 +1,8 @@
 #include "ApplicationController.h"
 
 #include <QDir>
+#include <QCoreApplication>
+#include <QFileInfo>
 #include <QStandardPaths>
 
 ApplicationController::ApplicationController(QObject *parent)
@@ -17,7 +19,27 @@ ApplicationController::ApplicationController(QObject *parent)
         return;
     }
     dataFilePath_ = dataDirectory + QStringLiteral("/onespace.json");
-    canSave_ = storage_.load(dataFilePath_, data_, startupError_);
+    if (QCoreApplication::arguments().contains("--demo") && !QFileInfo::exists(dataFilePath_)) {
+        canSave_ = storage_.load(QStringLiteral(":/demo/week.json"), data_, startupError_);
+        if (canSave_) {
+            // 8 декабря — последний день заполненной недели в примере.
+            const auto offset = QDate(2026, 12, 8).daysTo(QDate::currentDate());
+            for (auto &task : data_.tasks) {
+                task.createdAt = task.createdAt.addDays(offset);
+                task.deadline = task.deadline.addDays(offset);
+                task.completedAt = task.completedAt.addDays(offset);
+            }
+            for (auto &event : data_.events) event.date = event.date.addDays(offset);
+            for (auto &habit : data_.habits) {
+                habit.createdAt = habit.createdAt.addDays(offset);
+                for (auto &day : habit.completedDates) day = day.addDays(offset);
+            }
+            for (auto &item : data_.transactions) item.date = item.date.addDays(offset);
+            canSave_ = storage_.save(dataFilePath_, data_, startupError_);
+        }
+    } else {
+        canSave_ = storage_.load(dataFilePath_, data_, startupError_);
+    }
 
     connect(&taskManager_, &TaskManager::tasksChanged, this, &ApplicationController::saveData);
     connect(&eventManager_, &EventManager::eventsChanged, this, &ApplicationController::saveData);

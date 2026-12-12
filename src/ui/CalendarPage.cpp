@@ -227,9 +227,27 @@ void CalendarPage::addEvent()
 {
     Event event;
     event.date = calendar_->selectedDate();
-    if (showEventDialog(event, QStringLiteral("Новое событие"), this)) {
+    addSuggestedEvent(event);
+}
+
+void CalendarPage::addSuggestedEvent(const Event &suggested)
+{
+    Event event = suggested;
+    while (showEventDialog(event, QStringLiteral("Новое событие"), this)) {
+        bool conflict = false;
+        for (const auto &other : controller_.eventManager().events()) {
+            if (other.date == event.date && other.time.toString("HH:mm") == event.time.toString("HH:mm")) {
+                conflict = true;
+                break;
+            }
+        }
+        if (conflict && QMessageBox::question(this, QStringLiteral("Совпадение времени"),
+                QStringLiteral("На это время уже есть событие. Сохранить ещё одно?"),
+                QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
+            continue;
         controller_.eventManager().addEvent(event);
         calendar_->setSelectedDate(event.date);
+        return;
     }
 }
 

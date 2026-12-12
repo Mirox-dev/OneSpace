@@ -17,6 +17,13 @@
 #include <QStackedWidget>
 #include <QVBoxLayout>
 #include <QMessageBox>
+#include <QJsonArray>
+#include <QJsonObject>
+#include "services/AssistantService.h"
+#include <QDialog>
+#include <QListWidget>
+#include <QDialogButtonBox>
+#include <QPlainTextEdit>
 
 MainWindow::MainWindow(ApplicationController &controller, QWidget *parent)
     : QMainWindow(parent), controller_(controller),
@@ -116,7 +123,9 @@ void MainWindow::createInterface()
 
     pageStack_ = new QStackedWidget(content);
     auto *calendarPage = new CalendarPage(controller_, pageStack_);
+    calendarPage_ = calendarPage;
     auto *tasksPage = new TasksPage(controller_, pageStack_);
+    tasksPage_ = tasksPage;
     auto *financePage = new FinancePage(controller_, pageStack_);
     pageStack_->addWidget(new DashboardPage(controller_, pageStack_));
     pageStack_->addWidget(calendarPage);
@@ -141,28 +150,147 @@ void MainWindow::createInterface()
 
     commandInput_ = new QLineEdit(content);
     commandInput_->setPlaceholderText(
-        QStringLiteral("Команда: задача Купить продукты или расход 500 Еда"));
+        QStringLiteral("Спросите о планах или напишите задачу, событие, доход, расход…"));
     commandResultLabel_ = new QLabel(content);
     commandResultLabel_->setObjectName("mutedText");
+    commandResultLabel_->setTextFormat(Qt::PlainText);
     commandResultLabel_->hide();
+    answer = new QPlainTextEdit(content);
+    answer->setReadOnly(true);
+    answer->setMaximumHeight(135);
+    answer->hide();
+    connect(commandInput_, &QLineEdit::textEdited, answer, &QWidget::hide);
     connect(commandInput_, &QLineEdit::returnPressed, this, &MainWindow::executeCommand);
     contentLayout->addLayout(headerLayout);
     contentLayout->addWidget(pageStack_, 1);
     contentLayout->addWidget(commandInput_);
     contentLayout->addWidget(commandResultLabel_);
+    contentLayout->addWidget(answer);
 
     rootLayout->addWidget(sidebar);
     rootLayout->addWidget(content, 1);
     setCentralWidget(centralWidget);
 }
 
+void MainWindow::startAssistant(const QString &text)
+{
+    auto *assistant = new AssistantService(this);
+    commandInput_->setEnabled(false);
+    commandResultLabel_->setText(QStringLiteral("Помощник обрабатывает запрос…"));
+    commandResultLabel_->show();
+    connect(assistant, &AssistantService::finished, this, [this, assistant, text](const QJsonObject &object) {
+        assistant->deleteLater();
+        commandInput_->setEnabled(true);
+        if (object.contains("error")) {
+            commandInput_->setText(text);
+            commandResultLabel_->setText(object.value("error").toString());
+        } else if (object.contains(QStringLiteral("reply"))) {
+            commandResultLabel_->hide();
+            answer->setPlainText(object.value("reply").toString());
+            answer->show();
+        } else if (object.value("kind").toString() == "habit") {
+            Habit habit;
+            habit.createdAt = QDate::fromString(object.value("date").toString(), Qt::ISODate);
+            habit.title = object.value("title").toString();
+            commandResultLabel_->hide();
+            selectPage(3);
+            qobject_cast<HabitsPage *>(pageStack_->widget(3))->suggest(habit);
+        } else if (object.value("kind").toString() == "transaction") {
+            Transaction item;
+            item.amountMinor = object.value("amount").toVariant().toLongLong();
+            item.category = object.value("category").toString();
+            item.type = object.value("income").toBool() ? TransactionType::Income : TransactionType::Expense;
+            item.date = QDate::fromString(object.value("date").toString(), Qt::ISODate);
+            if (item.amountMinor <= 0 || item.amountMinor > 99999999999LL || !item.date.isValid()) {
+                commandResultLabel_->setText(QStringLiteral("Проверьте сумму и дату."));
+            } else {
+                commandResultLabel_->hide();
+                selectPage(4);
+                qobject_cast<FinancePage *>(pageStack_->widget(4))->suggest(item);
+            }
+        } else if (object.contains("steps")) {
+            commandResultLabel_->hide();
+            selectPage(2);
+            QDialog dialog(this);
+            dialog.setWindowTitle(QStringLiteral("Выберите задачи"));
+            auto *layout = new QVBoxLayout(&dialog);
+            auto *list = new QListWidget(&dialog);
+            list->setMinimumWidth(460);
+            for (const auto &step : object.value("steps").toArray()) {
+                auto *item = new QListWidgetItem(step.toString(), list);
+                item->setCheckState(Qt::Checked);
+                item->setFlags(item->flags() | Qt::ItemIsEditable);
+            }
+            layout->addWidget(list);
+            auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+            layout->addWidget(buttons);
+            connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+            connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+            if (dialog.exec() != QDialog::Accepted) return;
+            for (int i = 0; i < list->count(); ++i) {
+                Task task;
+                task.title = list->item(i)->text().trimmed();
+                if (list->item(i)->checkState() == Qt::Checked && !task.title.isEmpty())
+                    controller_.taskManager().addTask(task);
+            }
+        } else if (object.value(QStringLiteral("kind")).toString() == QStringLiteral("event")) {
+            const QString title = object.value(QStringLiteral("title")).toString().trimmed();
+            const QString dateText = object.value(QStringLiteral("date")).toString();
+            const QString timeText = object.value(QStringLiteral("time")).toString();
+            const QDate date = QDate::fromString(dateText, Qt::ISODate);
+            const QTime time = QTime::fromString(timeText, QStringLiteral("HH:mm"));
+            if (title.isEmpty() || (!dateText.isEmpty() && !date.isValid())
+                || (!timeText.isEmpty() && !time.isValid())) {
+                commandResultLabel_->setText(QStringLiteral("Помощник вернул некорректное событие."));
+            } else {
+                Event event;
+                event.title = title;
+                event.description = object.value(QStringLiteral("description")).toString();
+                event.date = date;
+                event.time = time;
+                commandResultLabel_->hide();
+                selectPage(1);
+                calendarPage_->addSuggestedEvent(event);
+            }
+        } else {
+            const QString title = object.value(QStringLiteral("title")).toString().trimmed();
+            const QString deadlineText = object.value(QStringLiteral("deadline")).toString();
+            const QString priority = object.value(QStringLiteral("priority")).toString();
+            const QDate deadline = QDate::fromString(deadlineText, Qt::ISODate);
+            if (title.isEmpty() || (!deadlineText.isEmpty() && !deadline.isValid())
+                || (priority != QStringLiteral("low") && priority != QStringLiteral("medium")
+                    && priority != QStringLiteral("high"))) {
+                commandResultLabel_->setText(QStringLiteral("Помощник вернул некорректные поля задачи."));
+            } else {
+                Task task;
+                task.title = title;
+                task.description = object.value(QStringLiteral("description")).toString();
+                task.deadline = deadline;
+                task.priority = priority == QStringLiteral("high") ? TaskPriority::High
+                              : priority == QStringLiteral("low") ? TaskPriority::Low
+                              : TaskPriority::Medium;
+                commandResultLabel_->hide();
+                selectPage(2);
+                tasksPage_->addSuggestedTask(task);
+            }
+        }
+    });
+    assistant->run(controller_, text);
+}
+
 void MainWindow::executeCommand()
 {
     const QString command = commandInput_->text().trimmed();
     if (command.isEmpty()) return;
-    commandResultLabel_->setText(commandParser_.execute(command));
-    commandResultLabel_->show();
     commandInput_->clear();
+    if (command.startsWith(QStringLiteral("задача "), Qt::CaseInsensitive)
+        || command.startsWith(QStringLiteral("доход "), Qt::CaseInsensitive)
+        || command.startsWith(QStringLiteral("расход "), Qt::CaseInsensitive)) {
+        commandResultLabel_->setText(commandParser_.execute(command));
+        commandResultLabel_->show();
+    } else {
+        startAssistant(command);
+    }
 }
 
 void MainWindow::applyStyle()

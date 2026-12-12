@@ -187,7 +187,11 @@ void FinancePage::refresh()
 
 void FinancePage::addTransaction()
 {
-    Transaction transaction;
+    suggest(Transaction{});
+}
+
+void FinancePage::suggest(Transaction transaction)
+{
     if (showTransactionDialog(transaction, QStringLiteral("Новая операция"), this))
         controller_.financeManager().addTransaction(transaction);
 }

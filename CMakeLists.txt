@@ -7,10 +7,12 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
 
 find_package(Qt5 5.12 REQUIRED COMPONENTS Widgets)
 
 add_executable(OneSpace
+    demo/demo.qrc
     src/main.cpp
     src/ApplicationController.cpp
     src/ApplicationController.h
@@ -29,6 +31,8 @@ add_executable(OneSpace
     src/services/TaskManager.h
     src/services/DataStorage.cpp
     src/services/DataStorage.h
+    src/services/AssistantService.cpp
+    src/services/AssistantService.h
     src/services/CommandParser.cpp
     src/services/CommandParser.h
     src/ui/CalendarPage.cpp
@@ -53,6 +57,13 @@ add_executable(OneSpace
 
 target_include_directories(OneSpace PRIVATE src)
 target_link_libraries(OneSpace PRIVATE Qt5::Widgets)
+
+add_custom_target(copy_ai ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            ${CMAKE_CURRENT_SOURCE_DIR}/ai/assistant.py
+            $<TARGET_FILE_DIR:OneSpace>/assistant.py
+    DEPENDS OneSpace ${CMAKE_CURRENT_SOURCE_DIR}/ai/assistant.py
+)
 
 if(MSVC)
     target_compile_options(OneSpace PRIVATE /W4)
